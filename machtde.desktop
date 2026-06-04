@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=MachtDE
+Comment=MachtDE graphical session
+Exec=/usr/local/bin/machtde

@@ -1,0 +1,52 @@
+#!/bin/bash
+
+export DE_NAME="machtde"
+export DOTFILES_DIR=/etc/${DE_NAME}
+
+if [[ ! -d ~/.config/${DE_NAME} ]]; then
+  mkdir ~/.config/${DE_NAME}
+fi
+
+if [[ $1 == "--setbg" ]]; then
+  \cp $2 ~/.config/${DE_NAME}/background && swaybg -m fill -i ~/.config/${DE_NAME}/background & disown
+  exit
+fi
+
+if [[ -n $1 ]]; then
+  echo "Unknown flag $1"
+  exit
+fi
+
+export XKB_DEFAULT_MODEL=pc105
+export XKB_DEFAULT_LAYOUT=us,ua
+export XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=wlroots
+export XDG_SESSION_DESKTOP=labwc
+
+export GDK_BACKEND=wayland
+export GTK_THEME=Adwaita:dark
+
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM=wayland
+export _JAVA_AWT_WM_NONREPARENTING=1
+
+
+machtde_init_environment(){
+  foot --server -c ${DOTFILES_DIR}/foot/foot.ini &
+  kanshi -c "${DOTFILES_DIR}/kanshi/config" &
+  if [ -e ~/.config/machtde/background ]; then
+      swaybg -m fill -i ~/.config/machtde/background &
+  fi
+}
+
+export -f machtde_init_environment
+
+drs=
+if [ -z "${DBUS_SESSION_BUS_ADDRESS}" ]
+then
+    drs=dbus-run-session
+fi
+
+exec ${drs} labwc -C "/etc/${DE_NAME}/labwc/" -s "bash -c machtde_init_environment"
